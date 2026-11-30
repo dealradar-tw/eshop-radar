@@ -1931,6 +1931,135 @@ def notify(items, drops, fx):
     log(f"已發送通知（{'、'.join(ok) or '無'}）：目標價 {len(target_lines)}、降價 {len(drop_lines)}、快結束 {len(end_lines)}")
 
 
+# ───────────── 組合包（Digital Deluxe、合集包等，編號 70070000xxxxxx）─────────────
+# 單品遊戲是 70010000 開頭；組合包是 70070000 開頭，台灣與香港共用同一組編號（日本另有一組）。
+# 資料放在 data/bundles.json，網站輸出 docs/bundles.json；價格歷史沿用 history.json／history_hk.json（編號不會與單品重複）。
+BUNDLE_BASE = 70070000000000
+BUNDLE_MAX = 60000          # 完整掃描的上限（尾碼）；目前最大約 43000；平時只掃到「已知最大編號 + 3000」
+BUNDLE_FIELDS = ("nsUid formalName labelPlatform heroBannerUrl releaseDateOnEshop description "
+                 "publisher { name } screenshotUrls isMembershipRequired")
+
+
+def bundle_item(b):
+    """把組合包資料轉成跟單品相同的形狀，給歷史、通知等共用函式使用。台灣沒賣就只留港區價。"""
+    tw, hk = b.get("tw"), b.get("hk")
+    base = tw or hk or {}
+    return {"name": b.get("name", ""), "status": base.get("status"),
+            "reg": tw.get("reg") if tw else None, "sale": tw.get("sale") if tw else None,
+            "end": tw.get("end", "") if tw else "",
+            "hk": ({"reg": hk.get("reg"), "sale": hk.get("sale"), "end": hk.get("end", "")} if hk else None),
+            "bundle": True}
+
+
+def refresh_bundles(B, full):
+    known = {int(i) for i in B}
+    top = max(known) if known else BUNDLE_BASE
+    lo = BUNDLE_BASE if full or not known else max(BUNDLE_BASE, top - 1500)
+    hi = (BUNDLE_BASE + BUNDLE_MAX) if (full or not known) else top + 3000
+    targets = sorted(known | set(range(lo, hi)))
+    log(f"查價（組合包）：{len(targets)} 個編號（已知 {len(known)}）")
+    if full:
+        for r in B.values():
+            r.pop("mf", None)
+    seen, new = set(), 0
+    bs = batches(targets)
+    for n, b in enumerate(bs, 1):
+        got = {}
+        for cc in ("TW", "HK"):
+            for p in price_batch(b, cc):
+                if p.get("sales_status") == "not_found":
+                    continue
+                got.setdefault(str(p.get("title_id")), {})[cc] = parse_price(p)
+        for nid, d in got.items():
+            seen.add(nid)
+            r = B.get(nid)
+            if r is None:
+                r = B[nid] = {"name": "", "meta": False, "first_seen": TODAY}
+                new += 1
+            r["tw"], r["hk"] = d.get("TW"), d.get("HK")
+        if n % 100 == 0:
+            log(f"  {n}/{len(bs)}")
+        time.sleep(0.3)
+    for nid, r in B.items():
+        if nid not in seen and int(nid) in known:
+            r["tw"] = r["hk"] = None   # 兩區都查不到：下架
+    log(f"組合包：新發現 {new} 個，目前有價格 {len(seen)} 個")
+
+
+def refresh_bundle_meta(B, limit=2500):
+    todo = [n for n, r in B.items() if not r.get("meta") and r.get("mf", 0) < 3 and (r.get("tw") or r.get("hk"))][:limit]
+    if not todo:
+        return
+    log(f"組合包名稱／封面：{len(todo)} 個")
+    done = 0
+    for b in batches(todo, 20):
+        for cc in ("TW", "HK"):
+            need = [n for n in b if not B[n].get("meta")]
+            if not need:
+                break
+            vars_ = {"shopId": 3, "country": cc, "language": "zh"}
+            fields = " ".join(f"a{i}: bundleItem(nsUid: {n}) {{ {BUNDLE_FIELDS} }}" for i, n in enumerate(need))
+            try:
+                item = gql(fields, vars_)
+            except Blocked as e:
+                log(f"  組合包資料查詢被擋，先停：{e}")
+                return
+            if item is None:   # 整批被拒：一款一款查
+                item = {}
+                for i, n in enumerate(need):
+                    try:
+                        one = gql(f"a0: bundleItem(nsUid: {n}) {{ {BUNDLE_FIELDS} }}", vars_)
+                    except Blocked:
+                        one = None
+                    item[f"a{i}"] = (one or {}).get("a0")
+            for i, n in enumerate(need):
+                f = item.get(f"a{i}")
+                if not isinstance(f, dict) or not s(f.get("formalName")):
+                    continue
+                r = B[n]
+                r.update({"name": s(f.get("formalName")), "plat": "BEE" if f.get("labelPlatform") == "BEE" else "HAC",
+                          "img": img_hash(f.get("heroBannerUrl")), "rel": s(f.get("releaseDateOnEshop")),
+                          "pub": s((f.get("publisher") or {}).get("name")), "mem": 1 if f.get("isMembershipRequired") else 0,
+                          "meta": True})
+                shots = [u for u in (f.get("screenshotUrls") or [])
+                         if isinstance(u, str) and re.fullmatch(r"https://img-eshop\.cdn\.nintendo\.net/i/[0-9a-f]+\.(jpg|png)", u)][:12]
+                det = {"v": DETAIL_VERSION, "desc": s(f.get("description"))[:3000], "publisher": r["pub"],
+                       "release": r["rel"], "shots": shots}
+                save(os.path.join(DOCS, "d", n + ".json"), {k: v for k, v in det.items() if v not in ("", [], None) or k == "v"})
+                r["detail"] = 1
+                done += 1
+        for n in b:   # 兩區都查不到名稱的，記一次失敗；累積 3 次就先不再重查（之後完整掃描時才重置）
+            if not B[n].get("meta"):
+                B[n]["mf"] = B[n].get("mf", 0) + 1
+        time.sleep(0.3)
+    log(f"組合包名稱／封面：補到 {done} 個")
+
+
+def build_bundles(B, hist, hist_hk, asof):
+    rows, skipped = [], 0
+    for nid, r in sorted(B.items()):
+        it = bundle_item(r)
+        if it["status"] not in SELLING or not r.get("meta") or not r.get("name") or adult_flag({"name": r["name"]}, {}):
+            skipped += 1
+            continue
+        low, low_date, n = low_info(hist.get(nid, []))
+        hk = it["hk"] or {}
+        hk_low = low_info(hist_hk.get(nid, []))
+        rows.append([nid, r["name"], 1 if r.get("plat") == "BEE" else 0, r.get("img", ""),
+                     it["reg"], it["sale"], (it["end"] or "")[:10], low, low_date, n, STATUS_CODE[it["status"]],
+                     r.get("first_seen", ""), r.get("detail", 0), [], 0, 0, 0,
+                     hk.get("reg"), hk.get("sale"), None, None, "", (r.get("rel") or "")[:10], 0,
+                     "" if it["reg"] is not None else "hk", 0,
+                     (hk.get("end") or "")[:10], hk_low[0], hk_low[2], "", None, 0])
+    save(os.path.join(DOCS, "bundles.json"), {
+        "asof": asof,
+        "fields": ["id", "name", "s2", "img", "reg", "sale", "end", "low", "lowDate", "nPrices", "status", "firstSeen",
+                   "hasDetail", "genres", "zh", "pmax", "dlcN", "hkReg", "hkSale", "jpReg", "jpSale", "jpId", "rel", "demo",
+                   "only", "jpNz", "hkEnd", "hkLow", "hkN", "jpEnd", "jpLow", "jpN"],
+        "rows": rows})
+    log(f"網站資料：組合包 {len(rows)} 筆（略過 {skipped} 筆：下架、尚無名稱或成人內容）")
+
+
 def main():
     global TODAY
     ap = argparse.ArgumentParser()
@@ -1951,7 +2080,14 @@ def main():
     dlcs = load("dlc.json", {})
     hist, hist_hk = load("history.json", {}), load("history_hk.json", {})
 
+    bun = load("bundles.json", {"b": {}})
+    B = bun["b"]
     refresh_prices(games, args.full)
+    try:
+        refresh_bundles(B, args.full)
+        refresh_bundle_meta(B)
+    except Exception as e:
+        log(f"  組合包更新失敗，先沿用舊資料：{e}")
     refresh_dlc_prices(dlcs)
     refresh_meta(games, dlcs, args.meta_limit, args.full)
     refresh_movies(games)
@@ -1980,7 +2116,8 @@ def main():
     except Exception as e:
         log(f"  封面指紋比對失敗：{e}")
 
-    items = {**games, **dlcs}
+    bitems = {n: bundle_item(r) for n, r in B.items()}
+    items = {**games, **dlcs, **bitems}
     drops = update_history(items, hist)
     update_hk_history(items, hist_hk)
     hist_jp = load("history_jp.json", {})
@@ -1991,6 +2128,7 @@ def main():
     cat["fx"] = fetch_fx(cat.get("fx"))
     save(os.path.join(DATA, "catalog.json"), cat, pretty=True)
     save(os.path.join(DATA, "dlc.json"), dlcs, pretty=True)
+    save(os.path.join(DATA, "bundles.json"), bun)
     for _h in (hist, hist_hk, hist_jp):
         n_cut = prune_history(_h)
         if n_cut:
@@ -2000,6 +2138,10 @@ def main():
     save(os.path.join(DATA, "jp.json"), jp)
     save(os.path.join(DATA, "history_jp.json"), hist_jp)
     build_site(games, dlcs, hist, hist_hk, asof, cat["fx"], hist_jp, moved_ids(games, jp))
+    try:
+        build_bundles(B, hist, hist_hk, asof)
+    except Exception as e:
+        log(f"  組合包網站資料產生失敗：{e}")
     log(f"今日降價：{len(drops)} 筆")
     try:
         check_feedback()

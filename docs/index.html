@@ -950,7 +950,7 @@ li[data-card]:active,.mine-sum>div[data-ff]:active,.set-card button:active{trans
 <div id="lightbox" hidden></div>
 
 <footer>
-  測試版：功能與資料仍在調整，若有錯誤歡迎回報。<span id="verText" hidden>網站版本 v228・版本更新日期 2026-11-15</span><br>
+  測試版：功能與資料仍在調整，若有錯誤歡迎回報。<span id="verText" hidden>網站版本 v229・版本更新日期 2026-11-15</span><br>
   非官方個人工具，價格以主機上的 eShop 實際顯示為準。資料來源：任天堂 eShop 公開資料；遊戲介紹取自任天堂台灣區商店。<br>
   價格歷史從 2026-10-14 開始記錄；「史低價」是開始記錄以來的最低價。剛上架、商店頁面還沒公開的商品查不到名稱，會先不列出，每天自動更新時會再試。<br>
   大部分 Switch 遊戲也能在 Switch 2 上玩；紫色標示的是 Switch 2 專用遊戲。<br>
@@ -1115,7 +1115,7 @@ const lowRegion = g => g.only === "jp" ? "日區" : g.only === "hk" ? "港區" :
 const onlyKind = g => g.only === "hk" ? (g.jpNow != null ? "jh" : "hk") : (g.only || "");
 const ONLY_LABEL = {jp: "日本限定", hk: "港區限定", jh: "日港限定"};
 function badges(g){
-  return zhBadge(g) + demoBadge(g) + (g.isDlc ? '<span class="dlc-badge">DLC</span>' : "")
+  return zhBadge(g) + demoBadge(g) + (g.isDlc ? '<span class="dlc-badge">DLC</span>' : "") + (g.isBundle ? '<span class="dlc-badge">組合包</span>' : "")
     + (g.s2 ? '<span class="plat">Switch 2 專用</span>' : "")
     + (g.only ? `<span class="only-badge">${ONLY_LABEL[onlyKind(g)]}</span>` : "")
     + (lowOf(g) ? '<span class="low-badge">史低</span>' : "")
@@ -1129,7 +1129,7 @@ function regionBox(g, id){
   const twd = g.reg != null ? (g.sale ?? g.reg) : null, rows = [
     {flag: "台灣", cur: "NT$", local: twd, reg: g.reg, sale: g.sale, twd},
     {flag: "香港", cur: "HK$", local: g.hkNow, reg: g.hkReg, sale: g.hkSale, twd: g.hkTwd,
-     url: g.isDlc ? "" : `https://ec.nintendo.com/HK/zh/titles/${full(id)}`},
+     url: g.isDlc ? "" : `https://ec.nintendo.com/HK/zh/${g.isBundle ? "bundles" : "titles"}/${full(id)}`},
     {flag: "日本", nz: !!g.jpNz, cur: "¥", local: g.jpNow, reg: g.jpReg, sale: g.jpSale, twd: g.jpTwd,
      url: g.jpId ? `https://store-jp.nintendo.com/item/software/D${g.jpId}` : ""},
   ].filter(r => r.local != null).sort((a, b) => (a.twd ?? 1e12) - (b.twd ?? 1e12));  // 換算台幣後最便宜的排最上面
@@ -2398,6 +2398,8 @@ $("#sort").addEventListener("change", async () => {
       fetch("zhnames.json").then(r => r.ok ? r.json() : {}).catch(() => ({})),
       fetch("ennames.json").then(r => r.ok ? r.json() : {}).catch(() => ({})),
     ]);
+    // 組合包（Digital Deluxe 等，約 4,000 筆）：不擋住首頁，先顯示遊戲清單，載好再併進來；載入失敗就當作沒有
+    const bundP = fetch("bundles.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
     ASOF = data.asof;
     migrateMoved(data.moved);
     FX = data.fx || {};
@@ -2414,6 +2416,15 @@ $("#sort").addEventListener("change", async () => {
     HOT_IDS = new Set((hot.items || []).filter(h => h.id).map(h => h.id.slice(-6)));
     $("#asof").textContent = ASOF;
     GAMES = games;
+    // 組合包：編號 14 碼（70070000 開頭），欄位與遊戲相同，併進同一份清單
+    const mergeBundles = bund => {
+      const bs = ((bund && bund.rows) || []).map(r => fromRow(bund.fields, r, {isDlc: false, isBundle: true}));
+      bs.forEach(g => { g.s2 = !!g.s2; g.hasDetail = !!g.hasDetail; g.zhName = ""; g.enName = ""; BY.set(g.id, g); });
+      GAMES = GAMES.concat(bs); ITEMS = ITEMS.concat(bs);
+      return bs.length;
+    };
+    const needB = [...favs, ...Object.keys(MINE)].some(i => i.startsWith("70070000"));   // 收藏／已購買裡有組合包：先載好再畫畫面
+    if (needB) mergeBundles(await bundP);
     if (kind !== "game" || [...favs, ...Object.keys(MINE)].some(i => i.length === 14)) await ensureDlc();   // 平常不載入 DLC 清單，需要時才抓
     updTiles();
     buildGenreChips();
@@ -2422,6 +2433,7 @@ $("#sort").addEventListener("change", async () => {
     try {   // 重新整理後，如果原本開著「我的收藏／已購買」，就回到同一頁與同一個分頁
       if (sessionStorage.getItem("mineOpen") === "1") { mineTab = sessionStorage.getItem("mineTab") === "bought" ? "bought" : "fav"; openMine(); }
     } catch (_) {}
+    if (!needB) bundP.then(b => { if (mergeBundles(b)) { updTiles(); rerender(); } });
     loadRanks().then(updRankTiles);
     loadNso().then(updNsoTile);
     loadShared().then(() => { if (!$("#q").value.trim()) return; render(); });
