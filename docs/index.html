@@ -950,7 +950,7 @@ li[data-card]:active,.mine-sum>div[data-ff]:active,.set-card button:active{trans
 <div id="lightbox" hidden></div>
 
 <footer>
-  測試版：功能與資料仍在調整，若有錯誤歡迎回報。<span id="verText" hidden>網站版本 v230・版本更新日期 2026-11-15</span><br>
+  測試版：功能與資料仍在調整，若有錯誤歡迎回報。<span id="verText" hidden>網站版本 v231・版本更新日期 2026-11-15</span><br>
   非官方個人工具，價格以主機上的 eShop 實際顯示為準。資料來源：任天堂 eShop 公開資料；遊戲介紹取自任天堂台灣區商店。<br>
   價格歷史從 2026-10-14 開始記錄；「史低價」是開始記錄以來的最低價。剛上架、商店頁面還沒公開的商品查不到名稱，會先不列出，每天自動更新時會再試。<br>
   大部分 Switch 遊戲也能在 Switch 2 上玩；紫色標示的是 Switch 2 專用遊戲。<br>
@@ -1363,7 +1363,8 @@ const rankOn = () => !!(RANK_CFG.url && RANK_CFG.key);
 const sbHeaders = () => { const h = {apikey: RANK_CFG.key, "Content-Type": "application/json"}; if (RANK_CFG.key.startsWith("eyJ")) h.Authorization = "Bearer " + RANK_CFG.key; return h; };  // 新版 sb_publishable_ 金鑰不是 JWT，只送 apikey
 let RANKS = null, syncTimer = 0;
 const deviceId = () => { let d = store.get("dev", ""); if (!d) { d = crypto.randomUUID(); store.set("dev", d); } return d; };
-function markIds(){ return {fav: [...favs].filter(i => /^\d{6}$/.test(i)).slice(0, 500), buy: Object.keys(MINE).filter(i => MINE[i]?.b && /^\d{6}$/.test(i)).slice(0, 500)}; }  // 資料庫每種清單最多收 500 筆
+const MARK_ID = /^(\d{6}|700[78]0000\d{6})$/;   // 遊戲 6 碼；組合包 14 碼（見 supabase/bundles.sql）
+function markIds(){ return {fav: [...favs].filter(i => MARK_ID.test(i)).slice(0, 500), buy: Object.keys(MINE).filter(i => MINE[i]?.b && MARK_ID.test(i)).slice(0, 500)}; }  // 資料庫每種清單最多收 500 筆
 const rankOut = () => store.get("rankOut", false);
 function updRankPriv(){
   const box = $("#rankPriv"); if (!box) return;
@@ -1390,7 +1391,7 @@ function queueSync(){
   if (!rankOn() || rankOut()) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(async () => {
-    const m = markIds(), sig = JSON.stringify(m);
+    const m = markIds(), sig = "b1" + JSON.stringify(m);
     if (store.get("syncSig", "") === sig) return;
     try {
       for (const kind of ["fav", "buy"]) {
@@ -1462,7 +1463,7 @@ async function rpc(fn, body){
 }
 // 點擊數：每台裝置每天每款最多算 1 次（本機先擋一次，伺服器也會去重）
 function logView(id){
-  if (!rankOn() || rankOut() || !/^\d{6}$/.test(id)) return;
+  if (!rankOn() || rankOut() || !MARK_ID.test(id)) return;
   let v = store.get("viewed", {}); if (v.day !== TODAY_STR) v = {day: TODAY_STR, ids: []};
   if (v.ids.includes(id)) return;
   v.ids.push(id); store.set("viewed", v);
