@@ -950,7 +950,7 @@ li[data-card]:active,.mine-sum>div[data-ff]:active,.set-card button:active{trans
 <div id="lightbox" hidden></div>
 
 <footer>
-  測試版：功能與資料仍在調整，若有錯誤歡迎回報。<span id="verText" hidden>網站版本 v231・版本更新日期 2026-11-15</span><br>
+  測試版：功能與資料仍在調整，若有錯誤歡迎回報。<span id="verText" hidden>網站版本 v232・版本更新日期 2026-11-15</span><br>
   非官方個人工具，價格以主機上的 eShop 實際顯示為準。資料來源：任天堂 eShop 公開資料；遊戲介紹取自任天堂台灣區商店。<br>
   價格歷史從 2026-10-14 開始記錄；「史低價」是開始記錄以來的最低價。剛上架、商店頁面還沒公開的商品查不到名稱，會先不列出，每天自動更新時會再試。<br>
   大部分 Switch 遊戲也能在 Switch 2 上玩；紫色標示的是 Switch 2 專用遊戲。<br>
@@ -1193,6 +1193,18 @@ function priceHTML(g){
   return `<b class="full">${fl}<small>${sym}</small>${nf(N)}</b>${loc}`;
 }
 // 簡短價格文字（合輯拆開列出時用）：最便宜地區換算台幣，特價標折數
+// 組合包 → 對應的單品：名稱去掉「Digital Deluxe Edition」這類版本字尾後，與某款遊戲完全相同才算（保守比對，對不到就不顯示）
+let SOLO_IDX = null;
+const EDITION_TAIL = /[\s:：\-–—]*(?:digital\s+)?(?:deluxe|ultimate|complete|premium|gold|collector'?s|definitive|special|standard|legendary)\s+(?:edition|bundle|pack)\s*$|[\s:：\-–—]*(?:數位|数位|デジタル)?(?:豪華|豪华|完全|終極|终极|完整|黃金|特別|典藏|デラックス)(?:版|エディション)\s*$/i;
+function soloOf(g){
+  if (!g.isBundle || !g.name) return null;
+  if (!SOLO_IDX) { SOLO_IDX = new Map(); for (const x of GAMES) if (!x.isBundle && !x.isDlc && x.name) for (const t of [x.name, x.zhName, x.enName]) { const k = nameKey(t); if (k.length >= 6) (SOLO_IDX.get(k) || SOLO_IDX.set(k, []).get(k)).push(x); } }
+  const base = g.name.replace(EDITION_TAIL, "");
+  if (base === g.name) return null;
+  let c = [...new Set(SOLO_IDX.get(nameKey(base)) || [])];
+  if (c.length > 1) c = c.filter(x => x.s2 === g.s2);
+  return c.length === 1 ? c[0] : null;
+}
 function priceText(g){
   if (g.reg === 0) return "免費";
   const c = cheapest(g);
@@ -2099,6 +2111,9 @@ async function openDetail(id, fromHistory){
     : `<b>${FLAG.tw}<small>${dsym()}</small>${nf(dv(g.reg))}</b><div class="when">${endText(g) || "目前沒有特價"}</div>`;
   const rows = [
     ["平台", g.s2 ? '<span class="plat">Switch 2 專用</span>' : "Nintendo Switch"],
+    (() => { const so = soloOf(g); if (!so) return false;
+      const a = g.minTwd, b = so.minTwd, diff = a != null && b != null && b > 0 ? (a - b) : null;
+      return ["單品對照", `<button class="parent-link" data-open="${so.id}">${esc(so.zhName || so.name)}</button>　單品 ${priceText(so)}，組合包 ${priceText(g)}${diff == null ? "" : diff < 0 ? `（組合包比單品便宜 ${dm(-diff)}）` : diff === 0 ? "（價格相同）" : `（組合包比單品貴 ${dm(diff)}，多了額外內容）`}`]; })(),
     g.only && ["販售地區", {jp: "只有日本區商店有賣（台灣、香港都沒有）", hk: "只有港區商店有賣（台灣、日本都沒有）", jh: "台灣沒有，日本區和港區商店有賣"}[onlyKind(g)]],
     parent && ["本體", `<button class="parent-link" data-open="${parent.id}">${esc(parent.name || "名稱待補")}</button>`],
     g.isDlc && g.membersOnly && ["條件", "需加入 Nintendo Switch Online"],
