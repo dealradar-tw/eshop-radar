@@ -950,7 +950,7 @@ li[data-card]:active,.mine-sum>div[data-ff]:active,.set-card button:active{trans
 <div id="lightbox" hidden></div>
 
 <footer>
-  測試版：功能與資料仍在調整，若有錯誤歡迎回報。<span id="verText" hidden>網站版本 v229・版本更新日期 2026-11-15</span><br>
+  測試版：功能與資料仍在調整，若有錯誤歡迎回報。<span id="verText" hidden>網站版本 v230・版本更新日期 2026-11-15</span><br>
   非官方個人工具，價格以主機上的 eShop 實際顯示為準。資料來源：任天堂 eShop 公開資料；遊戲介紹取自任天堂台灣區商店。<br>
   價格歷史從 2026-10-14 開始記錄；「史低價」是開始記錄以來的最低價。剛上架、商店頁面還沒公開的商品查不到名稱，會先不列出，每天自動更新時會再試。<br>
   大部分 Switch 遊戲也能在 Switch 2 上玩；紫色標示的是 Switch 2 專用遊戲。<br>
@@ -1131,7 +1131,7 @@ function regionBox(g, id){
     {flag: "香港", cur: "HK$", local: g.hkNow, reg: g.hkReg, sale: g.hkSale, twd: g.hkTwd,
      url: g.isDlc ? "" : `https://ec.nintendo.com/HK/zh/${g.isBundle ? "bundles" : "titles"}/${full(id)}`},
     {flag: "日本", nz: !!g.jpNz, cur: "¥", local: g.jpNow, reg: g.jpReg, sale: g.jpSale, twd: g.jpTwd,
-     url: g.jpId ? `https://store-jp.nintendo.com/item/software/D${g.jpId}` : ""},
+     url: g.jpId ? `https://store-jp.nintendo.com/item/software/D${g.jpId.replace(/^70080000/, "70070000")}` : ""},
   ].filter(r => r.local != null).sort((a, b) => (a.twd ?? 1e12) - (b.twd ?? 1e12));  // 換算台幣後最便宜的排最上面
   if (!rows.length) return "";
   const best = Math.min(...rows.filter(r => r.twd != null).map(r => r.twd));
@@ -2423,7 +2423,7 @@ $("#sort").addEventListener("change", async () => {
       GAMES = GAMES.concat(bs); ITEMS = ITEMS.concat(bs);
       return bs.length;
     };
-    const needB = [...favs, ...Object.keys(MINE)].some(i => i.startsWith("70070000"));   // 收藏／已購買裡有組合包：先載好再畫畫面
+    const needB = [...favs, ...Object.keys(MINE)].some(i => /^7007|^7008/.test(i));   // 收藏／已購買裡有組合包：先載好再畫畫面
     if (needB) mergeBundles(await bundP);
     if (kind !== "game" || [...favs, ...Object.keys(MINE)].some(i => i.length === 14)) await ensureDlc();   // 平常不載入 DLC 清單，需要時才抓
     updTiles();

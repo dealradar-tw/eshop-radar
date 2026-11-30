@@ -2035,7 +2035,100 @@ def refresh_bundle_meta(B, limit=2500):
     log(f"組合包名稱／封面：補到 {done} 個")
 
 
-def build_bundles(B, hist, hist_hk, asof):
+# 日本區組合包：日本的編號與台港是兩套（同一個號碼可能是不同商品），所以另存 data/bundles_jp.json；
+# 輸出到網站時編號改成 70080000 開頭（尾碼不變），才不會和台港的組合包撞號。
+JPB_PFX = "70080000"
+
+
+def jpb_out(n):
+    return JPB_PFX + n[-6:]
+
+
+def refresh_bundles_jp(BJ, full):
+    known = {int(i) for i in BJ}
+    top = max(known) if known else BUNDLE_BASE
+    lo = BUNDLE_BASE if full or not known else max(BUNDLE_BASE, top - 1500)
+    hi = (BUNDLE_BASE + BUNDLE_MAX) if (full or not known) else top + 3000
+    targets = sorted(known | set(range(lo, hi)))
+    log(f"查價（日本區組合包）：{len(targets)} 個編號（已知 {len(known)}）")
+    if full:
+        for r in BJ.values():
+            r.pop("mf", None)
+    seen, new = set(), 0
+    bs = batches(targets)
+    for n, b in enumerate(bs, 1):
+        for p in price_batch(b, "JP"):
+            if p.get("sales_status") == "not_found":
+                continue
+            nid = str(p.get("title_id"))
+            seen.add(nid)
+            r = BJ.get(nid)
+            if r is None:
+                r = BJ[nid] = {"name": "", "meta": False, "first_seen": TODAY}
+                new += 1
+            r["jp"] = parse_price(p)
+        if n % 100 == 0:
+            log(f"  {n}/{len(bs)}")
+        time.sleep(0.3)
+    for nid, r in BJ.items():
+        if nid not in seen and int(nid) in known:
+            r["jp"] = None
+    log(f"日本區組合包：新發現 {new} 個，目前有價格 {len(seen)} 個")
+
+
+def refresh_bundle_meta_jp(BJ, limit=2500):
+    todo = [n for n, r in BJ.items() if not r.get("meta") and r.get("mf", 0) < 3 and r.get("jp")][:limit]
+    if not todo:
+        return
+    log(f"日本區組合包名稱／封面：{len(todo)} 個")
+    done = 0
+    for b in batches(todo, 20):
+        fields = " ".join(f"a{i}: bundleItem(nsUid: {n}) {{ {BUNDLE_FIELDS} }}" for i, n in enumerate(b))
+        try:
+            item = gql(fields, JP_VARS)
+        except Blocked as e:
+            log(f"  日本區組合包資料查詢被擋，先停：{e}")
+            return
+        if item is None:
+            item = {}
+            for i, n in enumerate(b):
+                try:
+                    one = gql(f"a0: bundleItem(nsUid: {n}) {{ {BUNDLE_FIELDS} }}", JP_VARS)
+                except Blocked:
+                    one = None
+                item[f"a{i}"] = (one or {}).get("a0")
+        for i, n in enumerate(b):
+            f = item.get(f"a{i}")
+            r = BJ[n]
+            if not isinstance(f, dict) or not s(f.get("formalName")):
+                r["mf"] = r.get("mf", 0) + 1
+                continue
+            r.update({"name": s(f.get("formalName")), "plat": "BEE" if f.get("labelPlatform") == "BEE" else "HAC",
+                      "img": img_hash(f.get("heroBannerUrl")), "rel": re.sub(r"[./]", "-", s(f.get("releaseDateOnEshop"))),
+                      "pub": s((f.get("publisher") or {}).get("name")), "meta": True})
+            shots = [u for u in (f.get("screenshotUrls") or [])
+                     if isinstance(u, str) and re.fullmatch(r"https://img-eshop\.cdn\.nintendo\.net/i/[0-9a-f]+\.(jpg|png)", u)][:12]
+            det = {"v": DETAIL_VERSION, "desc": s(f.get("description"))[:3000], "publisher": r["pub"],
+                   "release": r["rel"], "shots": shots}
+            save(os.path.join(DOCS, "d", jpb_out(n) + ".json"), {k: v for k, v in det.items() if v not in ("", [], None) or k == "v"})
+            r["detail"] = 1
+            done += 1
+        time.sleep(0.3)
+    log(f"日本區組合包名稱／封面：補到 {done} 個")
+
+
+def update_jpb_history(BJ, hist_jp):
+    for n, r in BJ.items():
+        jp = r.get("jp")
+        if not jp or jp.get("reg") is None or jp.get("status") not in SELLING:
+            continue
+        h = hist_jp.setdefault(jpb_out(n), [])
+        pr = jp["sale"] if jp.get("sale") is not None else jp["reg"]
+        if not h or h[-1][1] != pr:
+            h.append([TODAY, pr])
+
+
+def build_bundles(B, hist, hist_hk, asof, BJ=None, hist_jp=None):
     rows, skipped = [], 0
     for nid, r in sorted(B.items()):
         it = bundle_item(r)
@@ -2051,6 +2144,24 @@ def build_bundles(B, hist, hist_hk, asof):
                      hk.get("reg"), hk.get("sale"), None, None, "", (r.get("rel") or "")[:10], 0,
                      "" if it["reg"] is not None else "hk", 0,
                      (hk.get("end") or "")[:10], hk_low[0], hk_low[2], "", None, 0])
+    nj = 0
+    for nid, r in sorted((BJ or {}).items()):
+        jp = r.get("jp")
+        if not jp or jp.get("status") not in SELLING or jp.get("reg") is None or not r.get("meta") or not r.get("name") \
+                or adult_flag({"name": r["name"]}, {}):
+            continue
+        out = jpb_out(nid)
+        jl = low_info((hist_jp or {}).get(out, []))
+        rows.append([out, r["name"], 1 if r.get("plat") == "BEE" else 0, r.get("img", ""),
+                     None, None, "", None, "", 0, STATUS_CODE[jp["status"]],
+                     r.get("first_seen", ""), r.get("detail", 0), [], 0, 0, 0,
+                     None, None, jp["reg"], jp["sale"], out, (r.get("rel") or "")[:10], 0,
+                     "jp", 0, "", None, 0, (jp.get("end") or "")[:10], jl[0], jl[2]])
+        nj += 1
+        hp = (hist_jp or {}).get(out)
+        if hp:
+            save_if_changed(os.path.join(DOCS, "h", out + ".json"), {"tw": [], "hk": [], "jp": hp})
+    log(f"網站資料：日本區組合包 {nj} 筆")
     save(os.path.join(DOCS, "bundles.json"), {
         "asof": asof,
         "fields": ["id", "name", "s2", "img", "reg", "sale", "end", "low", "lowDate", "nPrices", "status", "firstSeen",
@@ -2082,10 +2193,14 @@ def main():
 
     bun = load("bundles.json", {"b": {}})
     B = bun["b"]
+    bunj = load("bundles_jp.json", {"b": {}})
+    BJ = bunj["b"]
     refresh_prices(games, args.full)
     try:
         refresh_bundles(B, args.full)
         refresh_bundle_meta(B)
+        refresh_bundles_jp(BJ, args.full)
+        refresh_bundle_meta_jp(BJ)
     except Exception as e:
         log(f"  組合包更新失敗，先沿用舊資料：{e}")
     refresh_dlc_prices(dlcs)
@@ -2122,6 +2237,7 @@ def main():
     update_hk_history(items, hist_hk)
     hist_jp = load("history_jp.json", {})
     update_jp_history(games, hist_jp)
+    update_jpb_history(BJ, hist_jp)
 
     asof = now.strftime("%Y-%m-%d %H:%M")
     cat["asof"] = asof
@@ -2129,6 +2245,7 @@ def main():
     save(os.path.join(DATA, "catalog.json"), cat, pretty=True)
     save(os.path.join(DATA, "dlc.json"), dlcs, pretty=True)
     save(os.path.join(DATA, "bundles.json"), bun)
+    save(os.path.join(DATA, "bundles_jp.json"), bunj)
     for _h in (hist, hist_hk, hist_jp):
         n_cut = prune_history(_h)
         if n_cut:
@@ -2139,7 +2256,7 @@ def main():
     save(os.path.join(DATA, "history_jp.json"), hist_jp)
     build_site(games, dlcs, hist, hist_hk, asof, cat["fx"], hist_jp, moved_ids(games, jp))
     try:
-        build_bundles(B, hist, hist_hk, asof)
+        build_bundles(B, hist, hist_hk, asof, BJ, hist_jp)
     except Exception as e:
         log(f"  組合包網站資料產生失敗：{e}")
     log(f"今日降價：{len(drops)} 筆")
