@@ -1,5 +1,5 @@
 {
-"asof":"2026-12-01 03:00",
+"asof":"2026-12-01 10:27",
 "games":{
 "70010000022666":{
 "name":"Sense - 不祥的預感: A Cyberpunk Ghost Story",
@@ -664280,7 +664280,7 @@
 "img":"40db7dd95ec0ad563644354587cc403fbcdaa35441e5ce753eb71d4349314fc6",
 "meta":true,
 "first_seen":"2026-11-30",
-"status":"unreleased",
+"status":"sales_termination",
 "reg":null,
 "sale":null,
 "end":"",
@@ -665343,9 +665343,9 @@
 }
 },
 "fx":{
-"HKD":4.2132,
-"JPY":0.2067,
+"HKD":4.2007,
+"JPY":0.2063,
 "date":"2026-12-01",
-"USD":32.9652
+"USD":32.8958
 }
 }
