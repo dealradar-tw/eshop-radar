@@ -950,7 +950,7 @@ li[data-card]:active,.mine-sum>div[data-ff]:active,.set-card button:active{trans
 <div id="lightbox" hidden></div>
 
 <footer>
-  測試版：功能與資料仍在調整，若有錯誤歡迎回報。<span id="verText" hidden>網站版本 v233・版本更新日期 2026-11-15</span><br>
+  測試版：功能與資料仍在調整，若有錯誤歡迎回報。<span id="verText" hidden>網站版本 v234・版本更新日期 2026-11-15</span><br>
   非官方個人工具，價格以主機上的 eShop 實際顯示為準。資料來源：任天堂 eShop 公開資料；遊戲介紹取自任天堂台灣區商店。<br>
   價格歷史從 2026-10-14 開始記錄；「史低價」是開始記錄以來的最低價。剛上架、商店頁面還沒公開的商品查不到名稱，會先不列出，每天自動更新時會再試。<br>
   大部分 Switch 遊戲也能在 Switch 2 上玩；紫色標示的是 Switch 2 專用遊戲。<br>
@@ -1204,6 +1204,22 @@ function soloOf(g){
   let c = [...new Set(SOLO_IDX.get(nameKey(base)) || [])];
   if (c.length > 1) c = c.filter(x => x.s2 === g.s2);
   return c.length === 1 ? c[0] : null;
+}
+// 中文支援判斷用的寬鬆比對：組合包名稱以某款單品名稱開頭（例如「ゼノブレイド2 ＋ エキスパンション・パス セット」開頭是「ゼノブレイド2」），
+// 取最長的符合者；後面緊接數字的不算（避免「Game 2 豪華版」對到「Game」）；符合的單品中文支援不一致時不判斷
+function zhFromBase(g){
+  soloOf({isBundle: true, name: "x"});   // 確保索引已建立
+  const k = nameKey(g.name);
+  for (let n = k.length; n >= 6; n--) {
+    const c = SOLO_IDX.get(k.slice(0, n));
+    if (!c) continue;
+    if (n < k.length && /\d/.test(k[n])) continue;
+    let pool = [...new Set(c)];
+    const same = pool.filter(x => x.s2 === g.s2); if (same.length) pool = same;
+    const zs = new Set(pool.map(x => x.zh || 0));
+    return zs.size === 1 ? pool[0].zh || 0 : null;
+  }
+  return null;
 }
 function priceText(g){
   if (g.reg === 0) return "免費";
@@ -2436,7 +2452,7 @@ $("#sort").addEventListener("change", async () => {
     const mergeBundles = bund => {
       const bs = ((bund && bund.rows) || []).map(r => fromRow(bund.fields, r, {isDlc: false, isBundle: true}));
       bs.forEach(g => { g.s2 = !!g.s2; g.hasDetail = !!g.hasDetail; g.zhName = ""; g.enName = ""; BY.set(g.id, g); });
-      bs.forEach(g => { const so = soloOf(g); if (so) g.zh = so.zh || 0; else g.zhUnknown = true; });
+      bs.forEach(g => { const so = soloOf(g); const z = so ? (so.zh || 0) : zhFromBase(g); if (z != null) g.zh = z; else g.zhUnknown = true; });
       GAMES = GAMES.concat(bs); ITEMS = ITEMS.concat(bs);
       return bs.length;
     };
