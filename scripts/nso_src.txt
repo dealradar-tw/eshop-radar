@@ -144,6 +144,7 @@ GC|2026-01-09|Fire Emblem: Path of Radiance
 GC|2026-03-18|Pokémon XD: Gale of Darkness
 GC|2026-08-13|Super Mario Sunshine
 GC|2026-09-09|Star Fox Adventures
+GC|2026-11-24|Wave Race: Blue Storm
 VB|2026-02-17|3D Tetris;Galactic Pinball;Golf;The Mansion of Innsmouth;Red Alarm;Teleroboxer;Virtual Boy Wario Land
 VB|2026-03-10|Mario Clash;Mario's Tennis
 VB|2026-05-14|Jack Bros.;Space Invaders Virtual Collection;V-Tetris;Vertical Force;Virtual Bowling;Virtual Fishing*
