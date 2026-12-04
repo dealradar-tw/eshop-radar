@@ -1,5 +1,5 @@
 {
-"asof":"2026-12-04 03:28",
+"asof":"2026-12-04 11:32",
 "games":{
 "70010000022666":{
 "name":"Sense - 不祥的預感: A Cyberpunk Ghost Story",
@@ -409997,8 +409997,8 @@
 "jpId":"70010000095808",
 "jp":{
 "reg":1850,
-"sale":null,
-"end":""
+"sale":832,
+"end":"2026-12-30T22:59:59Z"
 },
 "mv2":739948
 },
@@ -488483,8 +488483,8 @@
 "app":"0100e6901fab6000",
 "jp":{
 "reg":3900,
-"sale":null,
-"end":""
+"sale":1170,
+"end":"2026-12-30T22:59:59Z"
 },
 "jpId":"70010000083403",
 "nodata":false,
@@ -498024,8 +498024,8 @@
 "app":"01003c801e1ea000",
 "jp":{
 "reg":2400,
-"sale":null,
-"end":""
+"sale":840,
+"end":"2026-12-30T22:59:59Z"
 },
 "jpId":"70010000077344",
 "nodata":false,
@@ -557103,8 +557103,8 @@
 "app":"0100d1d013536000",
 "jp":{
 "reg":549,
-"sale":null,
-"end":""
+"sale":219,
+"end":"2026-12-30T22:59:59Z"
 },
 "jpId":"70010000044355",
 "nodata":false,
@@ -566223,8 +566223,8 @@
 "app":"01000fa0149b6000",
 "jp":{
 "reg":549,
-"sale":null,
-"end":""
+"sale":329,
+"end":"2026-12-30T22:59:59Z"
 },
 "jpId":"70010000040412",
 "nodata":false,
@@ -644675,7 +644675,7 @@
 "meta":true,
 "only":"hk",
 "first_seen":"",
-"status":"unreleased",
+"status":"sales_termination",
 "reg":null,
 "sale":null,
 "end":"",
@@ -658228,7 +658228,7 @@
 "img":"ba7e6c8c9c1da7e3920f96eca8f30fd3c0265c756465766e2e87ec5bfe6ac8c8",
 "meta":true,
 "first_seen":"2026-11-23",
-"status":"unreleased",
+"status":"sales_termination",
 "reg":null,
 "sale":null,
 "end":"",
@@ -666857,7 +666857,8 @@
 "poff":1,
 "zh":3,
 "zv":2,
-"mv":1
+"mv":1,
+"mv2":739954
 },
 "70010000128209":{
 "name":"Fate/EXTRA Record",
@@ -666888,13 +666889,14 @@
 "poff":1,
 "zh":3,
 "zv":2,
-"mv":1
+"mv":1,
+"mv2":739954
 }
 },
 "fx":{
-"HKD":4.2075,
-"JPY":0.2051,
+"HKD":4.2081,
+"JPY":0.2049,
 "date":"2026-12-04",
-"USD":32.9587
+"USD":32.9381
 }
 }
