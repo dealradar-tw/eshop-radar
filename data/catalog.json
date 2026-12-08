@@ -1,5 +1,5 @@
 {
-"asof":"2026-12-08 03:04",
+"asof":"2026-12-08 14:04",
 "games":{
 "70010000022666":{
 "name":"Sense - 不祥的預感: A Cyberpunk Ghost Story",
@@ -355145,8 +355145,8 @@
 "jpId":"70010000082230",
 "jp":{
 "reg":3520,
-"sale":null,
-"end":""
+"sale":880,
+"end":"2027-01-03T23:59:59Z"
 },
 "mv2":739956
 },
@@ -592120,8 +592120,8 @@
 "app":"0100c34010bea000",
 "jp":{
 "reg":1500,
-"sale":null,
-"end":""
+"sale":375,
+"end":"2027-01-03T23:59:59Z"
 },
 "jpId":"70010000027377",
 "nodata":false,
@@ -634010,8 +634010,8 @@
 "app":"0100db0007ff6000",
 "jp":{
 "reg":1200,
-"sale":null,
-"end":""
+"sale":300,
+"end":"2027-01-03T23:59:59Z"
 },
 "jpId":"70010000003661",
 "nodata":false,
@@ -667670,7 +667670,8 @@
 "poff":1,
 "zh":0,
 "zv":2,
-"mv":1
+"mv":1,
+"mv2":739958
 },
 "70010000127249":{
 "name":"Nitro Kid",
@@ -667702,13 +667703,50 @@
 "poff":1,
 "zh":2,
 "zv":2,
-"mv":1
+"mv":1,
+"mv2":739958
+},
+"70010000145377":{
+"name":"",
+"plat":"",
+"img":"",
+"meta":false,
+"first_seen":"2026-12-08",
+"status":"unreleased",
+"reg":1290,
+"sale":null,
+"end":"",
+"nodata":true,
+"hk":{
+"reg":308,
+"sale":null,
+"end":""
+},
+"jp":null
+},
+"70010000146228":{
+"name":"",
+"plat":"",
+"img":"",
+"meta":false,
+"first_seen":"2026-12-08",
+"status":"unreleased",
+"reg":160,
+"sale":null,
+"end":"",
+"nodata":true,
+"hk":{
+"reg":38,
+"sale":null,
+"end":""
+},
+"jp":null
 }
 },
 "fx":{
-"HKD":4.2185,
-"JPY":0.2055,
+"HKD":4.2077,
+"JPY":0.2056,
 "date":"2026-12-08",
-"USD":33.0306
+"USD":32.9881
 }
 }
