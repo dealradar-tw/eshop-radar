@@ -1,5 +1,5 @@
 {
-"asof":"2026-12-11 01:14",
+"asof":"2026-12-11 06:27",
 "games":{
 "70010000022666":{
 "name":"Sense - 不祥的預感: A Cyberpunk Ghost Story",
@@ -588905,7 +588905,7 @@
 "meta":true,
 "only":"jp",
 "first_seen":"",
-"status":"onsale",
+"status":"sales_termination",
 "reg":null,
 "sale":null,
 "end":"",
@@ -593963,9 +593963,9 @@
 "end":"",
 "app":"0100d560102c8000",
 "jp":{
-"reg":2420,
-"sale":null,
-"end":""
+"reg":1980,
+"sale":693,
+"end":"2027-01-02T14:59:59Z"
 },
 "jpId":"70010000026237",
 "nodata":false,
@@ -593997,9 +593997,9 @@
 "end":"",
 "app":"01002620102c6000",
 "jp":{
-"reg":2420,
-"sale":null,
-"end":""
+"reg":1980,
+"sale":396,
+"end":"2027-01-02T14:59:59Z"
 },
 "jpId":"70010000026232",
 "nodata":false,
@@ -594064,9 +594064,9 @@
 "end":"",
 "app":"0100ad10102b2000",
 "jp":{
-"reg":2420,
-"sale":null,
-"end":""
+"reg":1980,
+"sale":693,
+"end":"2027-01-02T14:59:59Z"
 },
 "jpId":"70010000026219",
 "nodata":false,
@@ -670113,7 +670113,8 @@
 "poff":4,
 "zh":0,
 "zv":2,
-"mv":1
+"mv":1,
+"mv2":739961
 },
 "70010000140489":{
 "name":"Sugardew Island - 島の生活と農園のお店 - Nintendo Switch™ 2 Edition",
@@ -670146,7 +670147,8 @@
 "poff":1,
 "zh":2,
 "zv":2,
-"mv":1
+"mv":1,
+"mv2":739961
 }
 },
 "fx":{
