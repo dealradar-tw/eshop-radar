@@ -64343,8 +64343,8 @@
 "date":"2026-10-22",
 "status":"onsale",
 "reg":299,
-"sale":null,
-"end":"",
+"sale":224,
+"end":"2027-01-10T15:59:59Z",
 "hk":null
 },
 "70050000082939":{
@@ -64356,8 +64356,8 @@
 "date":"2026-10-22",
 "status":"onsale",
 "reg":159,
-"sale":null,
-"end":"",
+"sale":119,
+"end":"2027-01-10T15:59:59Z",
 "hk":null
 },
 "70050000082946":{
@@ -64369,8 +64369,8 @@
 "date":"2026-10-22",
 "status":"onsale",
 "reg":159,
-"sale":null,
-"end":"",
+"sale":119,
+"end":"2027-01-10T15:59:59Z",
 "hk":null
 },
 "70050000082532":{
@@ -71741,7 +71741,7 @@
 "img":"ee552be93152b97adc1bb2f75c6fa76056401898b0940be3582e5a3cde0c47b0",
 "mem":false,
 "date":"2026-12-17",
-"status":"onsale",
+"status":"unreleased",
 "reg":199,
 "sale":null,
 "end":"",
@@ -71758,7 +71758,7 @@
 "img":"c68c96169ea3877eec9b6a0e9fed2ec3a0f50e9ba11b2a7cde8d5b184433f615",
 "mem":false,
 "date":"2026-12-17",
-"status":"onsale",
+"status":"unreleased",
 "reg":189,
 "sale":null,
 "end":"",
