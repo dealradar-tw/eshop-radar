@@ -1,5 +1,5 @@
 {
-"asof":"2026-12-25 00:49",
+"asof":"2026-12-25 06:47",
 "games":{
 "70010000022666":{
 "name":"Sense - 不祥的預感: A Cyberpunk Ghost Story",
@@ -106466,14 +106466,14 @@
 "img":"1b4fca60a8c75175287e0feabb4357f9f2749f54becb8b6cdbb641071b8f54f5",
 "status":"onsale",
 "reg":350,
-"sale":null,
-"end":"",
+"sale":140,
+"end":"2027-01-10T15:59:59Z",
 "meta":true,
 "first_seen":"2026-10-13",
 "hk":{
 "reg":149,
-"sale":null,
-"end":""
+"sale":59,
+"end":"2027-01-10T15:59:59Z"
 },
 "nodata":false,
 "dv":4,
@@ -106491,8 +106491,8 @@
 "jpId":"70010000114563",
 "jp":{
 "reg":2300,
-"sale":null,
-"end":""
+"sale":920,
+"end":"2027-01-10T14:59:59Z"
 },
 "rel":"2026-01-15",
 "demo":0,
@@ -678222,7 +678222,8 @@
 "poff":1,
 "zh":0,
 "zv":2,
-"mv":1
+"mv":1,
+"mv2":739975
 }
 },
 "fx":{
