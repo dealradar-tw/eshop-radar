@@ -1,5 +1,5 @@
 {
-"asof":"2026-12-25 06:47",
+"asof":"2026-12-25 17:27",
 "games":{
 "70010000022666":{
 "name":"Sense - 不祥的預感: A Cyberpunk Ghost Story",
@@ -496642,8 +496642,8 @@
 "app":"01005ae01e61c000",
 "jp":{
 "reg":590,
-"sale":null,
-"end":""
+"sale":295,
+"end":"2027-01-07T14:59:59Z"
 },
 "jpId":"70010000078333",
 "nodata":false,
@@ -506128,8 +506128,8 @@
 "app":"010065d01d402000",
 "jp":{
 "reg":590,
-"sale":null,
-"end":""
+"sale":295,
+"end":"2027-01-07T14:59:59Z"
 },
 "jpId":"70010000073608",
 "nodata":false,
@@ -514608,8 +514608,8 @@
 "app":"0100db501bf8a000",
 "jp":{
 "reg":590,
-"sale":null,
-"end":""
+"sale":295,
+"end":"2027-01-07T14:59:59Z"
 },
 "jpId":"70010000069240",
 "nodata":false,
@@ -675825,7 +675825,7 @@
 "img":"062c332ebb233ff2164d9be74c99fb9812cbe74027845b0fd80a135779e39976",
 "meta":true,
 "first_seen":"2026-12-21",
-"status":"unreleased",
+"status":"sales_termination",
 "reg":null,
 "sale":null,
 "end":"",
@@ -678224,12 +678224,26 @@
 "zv":2,
 "mv":1,
 "mv2":739975
+},
+"70010000136628":{
+"name":"デッドライジング レコニング",
+"plat":"BEE",
+"img":"",
+"meta":false,
+"only":"jp",
+"first_seen":"2026-12-25",
+"status":"not_found",
+"reg":null,
+"sale":null,
+"end":"",
+"app":"",
+"jp":null
 }
 },
 "fx":{
-"HKD":4.2211,
-"JPY":0.2044,
+"HKD":4.2096,
+"JPY":0.2038,
 "date":"2026-12-25",
-"USD":33.0983
+"USD":33.0316
 }
 }
