@@ -56,6 +56,7 @@ SFC|2025-01-24|Fatal Fury 2;Super Ninja Boy;Sutte Hakkun
 SFC|2025-03-28|Nobunaga's Ambition;Nobunaga's Ambition: Lord of Darkness;Romance of the Three Kingdoms IV: Wall of Fire;Uncharted Waters: New Horizons
 SFC|2025-07-29|Mario Paint
 SFC|2025-10-09|Bubsy in Claws Encounters of the Furred Kind;Fatal Fury Special;Mario & Wario
+SFC|2026-12-15|Dragon View;Heisei Shin Onigashima: Zenpen*;Heisei Shin Onigashima: Kouhen*;Mr. Nutz
 GB|2023-02-08|Alone in the Dark: The New Nightmare~;Game & Watch Gallery 3;Gargoyle's Quest;Kirby's Dream Land;The Legend of Zelda: Link's Awakening DX;Metroid II: Return of Samus;Super Mario Land 2: 6 Golden Coins;Tetris;Wario Land 3;Yakuman*
 GB|2023-03-15|BurgerTime Deluxe;Kirby's Dream Land 2
 GB|2023-06-05|Blaster Master: Enemy Below;Kirby's Tilt 'n' Tumble
